@@ -1,0 +1,74 @@
+\section*{Question 1}
+
+\subsection*{Q1.1}
+Let $x_1,\dots,x_n$ be i.i.d.\ samples from $f(x;\mu,b)=\frac{1}{2b}e^{-|x-\mu|/b}$ with $b>0$. The log-likelihood is
+\[
+\ell(\mu,b)=\sum_{i=1}^{n}\log f(x_i;\mu,b)=-n\log(2b)-\frac{1}{b}\sum_{i=1}^{n}|x_i-\mu|.
+\]
+
+The parameter $\mu$ appears only in the second term. Since $b>0$, maximizing $\ell$ over $\mu$ is equivalent to minimizing $\sum_i|x_i-\mu|$. By the hint,
+\[
+\hat{\mu}=\arg\min_{m}\sum_{i=1}^{n}|x_i-m|=\operatorname{median}\{x_1,\dots,x_n\}.
+\]
+This result does not depend on $b$. For even $n$, any value between the two middle samples attains the minimum, and the midpoint is the usual choice.
+
+To estimate $b$, let $S=\sum_{i=1}^{n}|x_i-\hat{\mu}|$. Setting the derivative with respect to $b$ to zero gives
+\[
+\frac{\partial\ell}{\partial b}=-\frac{n}{b}+\frac{S}{b^2}=0
+\quad\Longrightarrow\quad
+\hat{b}=\frac{1}{n}\sum_{i=1}^{n}|x_i-\hat{\mu}|.
+\]
+The second derivative at $\hat{b}$ is
+\[
+\left.\frac{\partial^2\ell}{\partial b^2}\right|_{b=\hat{b}}=\frac{n}{\hat{b}^2}-\frac{2S}{\hat{b}^3}=\frac{n}{\hat{b}^2}-\frac{2n}{\hat{b}^2}=-\frac{n}{\hat{b}^2}<0,
+\]
+so $\hat{b}$ is a maximum. The MLEs are therefore
+\[
+\boxed{\hat{\mu}=\operatorname{median}\{x_i\},\qquad \hat{b}=\frac{1}{n}\sum_{i=1}^{n}|x_i-\hat{\mu}|,}
+\]
+that is, the sample median and the mean absolute deviation from the median.
+
+\newpage
+\subsection*{Q1.2}
+The test sample is $(X_1,X_2,X_3)=(-1,1,0)$. Naïve Bayes assumes the features are conditionally independent given $Y$, so it predicts
+\[
+\hat{y}=\arg\max_{c}\;\hat{P}(Y=c)\prod_{j=1}^{3}\hat{P}(X_j=x_j\mid Y=c).
+\]
+
+Samples 2, 3, 4, 7, 8 have $Y=0$, and samples 1, 5, 6 have $Y=1$. Thus $N=8$, $N_0=5$, $N_1=3$, and $K=2$.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Count & $Y=0$ & $Y=1$\\
+\midrule
+$N_c$ & 5 & 3\\
+$N_{1,-1,c}$ (samples with $X_1=-1$) & 2 (7, 8) & 0\\
+$N_{2,1,c}$ (samples with $X_2=1$) & 2 (3, 4) & 0\\
+$N_{3,0,c}$ (samples with $X_3=0$) & 0 & 1 (1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With Laplace smoothing, the class priors are
+\[
+\hat{P}(Y=0)=\frac{5+1}{8+2}=\frac{6}{10}=0.6,\qquad
+\hat{P}(Y=1)=\frac{3+1}{8+2}=\frac{4}{10}=0.4.
+\]
+
+With $(m_1,m_2,m_3)=(3,2,2)$, the smoothed feature likelihoods are
+\begin{align*}
+\hat{P}(X_1=-1\mid Y=0)&=\frac{2+1}{5+3}=\frac{3}{8}, & \hat{P}(X_1=-1\mid Y=1)&=\frac{0+1}{3+3}=\frac{1}{6},\\
+\hat{P}(X_2=1\mid Y=0)&=\frac{2+1}{5+2}=\frac{3}{7}, & \hat{P}(X_2=1\mid Y=1)&=\frac{0+1}{3+2}=\frac{1}{5},\\
+\hat{P}(X_3=0\mid Y=0)&=\frac{0+1}{5+2}=\frac{1}{7}, & \hat{P}(X_3=0\mid Y=1)&=\frac{1+1}{3+2}=\frac{2}{5}.
+\end{align*}
+
+Multiplying each prior by its three likelihoods gives the unnormalized posterior scores.
+\begin{align*}
+Y=0:&\quad 0.6\cdot\frac{3}{8}\cdot\frac{3}{7}\cdot\frac{1}{7}=\frac{27}{1960}\approx 0.01378,\\
+Y=1:&\quad 0.4\cdot\frac{1}{6}\cdot\frac{1}{5}\cdot\frac{2}{5}=\frac{2}{375}\approx 0.00533.
+\end{align*}
+Normalizing gives $\hat{P}(Y=0\mid X)\approx 0.01378/(0.01378+0.00533)\approx 0.721$ and $\hat{P}(Y=1\mid X)\approx 0.279$.
+
+The score for $Y=0$ is larger, so Naïve Bayes predicts $\boxed{\hat{y}=0}$.
+
+Without smoothing, $\hat{P}(X_3=0\mid Y=0)$, $\hat{P}(X_1=-1\mid Y=1)$ and $\hat{P}(X_2=1\mid Y=1)$ would all be zero, and both class scores would be zero. Laplace smoothing removes this tie.

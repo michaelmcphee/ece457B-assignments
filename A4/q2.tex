@@ -1,0 +1,99 @@
+\section*{Question 2}
+
+\subsection*{Q2.1}
+Each iteration assigns every sample to the nearest centroid by squared Euclidean distance $d^2(x,c)=(x_1-c_1)^2+(x_2-c_2)^2$. Each centroid is then updated to the mean of its assigned samples. The algorithm stops when the assignments, and therefore the centroids, no longer change.
+
+Iteration 1 starts from the initial centroids $c_1=(0,0)$ and $c_2=(2,1)$.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Sample & $(X_1,X_2)$ & $d^2(x,c_1)$ & $d^2(x,c_2)$ & Cluster\\
+\midrule
+1 & $(0,1)$ & 1 & 4 & 1\\
+2 & $(3,3)$ & 18 & 5 & 2\\
+3 & $(1,1)$ & 2 & 1 & 2\\
+4 & $(2,3)$ & 13 & 4 & 2\\
+5 & $(1,0)$ & 1 & 2 & 1\\
+6 & $(0,0)$ & 0 & 5 & 1\\
+7 & $(3,2)$ & 13 & 2 & 2\\
+8 & $(2,2)$ & 8 & 1 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Cluster 1 is $\{1,5,6\}$ and cluster 2 is $\{2,3,4,7,8\}$. The updated centroids are
+\begin{align*}
+c_1&=\tfrac{1}{3}\bigl[(0,1)+(1,0)+(0,0)\bigr]=\left(\tfrac{1}{3},\tfrac{1}{3}\right),\\
+c_2&=\tfrac{1}{5}\bigl[(3,3)+(1,1)+(2,3)+(3,2)+(2,2)\bigr]=\tfrac{1}{5}(11,11)=(2.2,\,2.2).
+\end{align*}
+
+Iteration 2 uses $c_1=(1/3,1/3)$ and $c_2=(2.2,2.2)$.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Sample & $(X_1,X_2)$ & $d^2(x,c_1)$ & $d^2(x,c_2)$ & Cluster\\
+\midrule
+1 & $(0,1)$ & $5/9\approx0.556$ & 6.28 & 1\\
+2 & $(3,3)$ & $128/9\approx14.22$ & 1.28 & 2\\
+3 & $(1,1)$ & $8/9\approx0.889$ & 2.88 & 1\\
+4 & $(2,3)$ & $89/9\approx9.889$ & 0.68 & 2\\
+5 & $(1,0)$ & $5/9\approx0.556$ & 6.28 & 1\\
+6 & $(0,0)$ & $2/9\approx0.222$ & 9.68 & 1\\
+7 & $(3,2)$ & $89/9\approx9.889$ & 0.68 & 2\\
+8 & $(2,2)$ & $50/9\approx5.556$ & 0.08 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Sample 3 moves to cluster 1. Cluster 1 is $\{1,3,5,6\}$ and cluster 2 is $\{2,4,7,8\}$. The updated centroids are
+\begin{align*}
+c_1&=\tfrac{1}{4}\bigl[(0,1)+(1,1)+(1,0)+(0,0)\bigr]=\tfrac{1}{4}(2,2)=(0.5,\,0.5),\\
+c_2&=\tfrac{1}{4}\bigl[(3,3)+(2,3)+(3,2)+(2,2)\bigr]=\tfrac{1}{4}(10,10)=(2.5,\,2.5).
+\end{align*}
+
+Iteration 3 uses $c_1=(0.5,0.5)$ and $c_2=(2.5,2.5)$.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Sample & $(X_1,X_2)$ & $d^2(x,c_1)$ & $d^2(x,c_2)$ & Cluster\\
+\midrule
+1 & $(0,1)$ & 0.5 & 8.5 & 1\\
+2 & $(3,3)$ & 12.5 & 0.5 & 2\\
+3 & $(1,1)$ & 0.5 & 4.5 & 1\\
+4 & $(2,3)$ & 8.5 & 0.5 & 2\\
+5 & $(1,0)$ & 0.5 & 8.5 & 1\\
+6 & $(0,0)$ & 0.5 & 12.5 & 1\\
+7 & $(3,2)$ & 8.5 & 0.5 & 2\\
+8 & $(2,2)$ & 4.5 & 0.5 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The assignments match iteration 2, so the centroids stay at $(0.5,0.5)$ and $(2.5,2.5)$ and the algorithm has converged.
+
+The final clusters are listed below and plotted at the end.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Cluster & Samples & Centroid\\
+\midrule
+1 & 1, 3, 5, 6 & $(0.5,\,0.5)$\\
+2 & 2, 4, 7, 8 & $(2.5,\,2.5)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The within-cluster sum of squared distances falls from 15 (iteration 1) to $4.94$ (iteration 2) to 4 (iteration 3).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.55\linewidth, height=0.55\linewidth,
+  xlabel={$X_1$}, ylabel={$X_2$},
+  xmin=-0.5, xmax=3.5, ymin=-0.5, ymax=3.5,
+  xtick={0,1,2,3}, ytick={0,1,2,3},
+  grid=major, legend pos=outer north east
+]
+\addplot[only marks, mark=*, blue, mark size=2.5pt] coordinates {(0,1) (1,1) (1,0) (0,0)};
+\addplot[only marks, mark=square*, red, mark size=2.5pt] coordinates {(3,3) (2,3) (3,2) (2,2)};
+\addplot[only marks, mark=x, black, mark size=5pt, very thick] coordinates {(0.5,0.5) (2.5,2.5)};
+\legend{Cluster 1, Cluster 2, Centroids}
+\end{axis}
+\end{tikzpicture}
+\end{center}
